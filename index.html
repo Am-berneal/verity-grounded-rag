@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Verity — Grounded RAG Workspace</title>
+<link rel="icon" type="image/webp" href="assets/logo.webp" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- Boot loader -->
+<div id="boot" class="boot-screen">
+  <div class="boot-logo">
+    <img src="assets/logo.webp" alt="Verity" />
+  </div>
+  <div class="boot-title">Verity</div>
+  <div class="boot-sub">Grounded answers, only from your documents</div>
+  <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+</div>
+
+<div id="app" class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/logo.webp" class="brand-logo" alt="Verity logo" />
+      <div class="brand-text">
+        <div class="brand-name">Verity</div>
+        <div class="brand-tag"><span id="docCount">6</span> docs · grounded</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="addDocsBtn">
+      <span class="plus">+</span> Add documents
+    </button>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="chat">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Chat assistant
+      </button>
+      <button class="nav-item" data-view="library">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Document library
+      </button>
+      <button class="nav-item" data-view="inspiration">
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01z"/></svg>
+        Real-world examples
+      </button>
+    </nav>
+
+    <div class="history-label">Past conversations</div>
+    <div class="history-list" id="historyList">
+      <button class="history-item active" data-convo="margin">Q3 margin &amp; cloud cost review</button>
+      <button class="history-item" data-convo="soc2">SOC 2 key rotation cadence</button>
+      <button class="history-item" data-convo="sla">Subprocessor SLA penalties</button>
+      <button class="history-item" data-convo="gdpr">EU data residency retention</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span> All indexes current
+      <span class="version">v2.4</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- CHAT VIEW -->
+    <section class="view view-chat active" id="view-chat">
+      <header class="view-header">
+        <div>
+          <h1>Q3 margin &amp; cloud cost review</h1>
+          <div class="pill pill-strict">
+            <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
+            Strict grounding
+          </div>
+        </div>
+        <button class="btn-ghost" id="sourcesBtn">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Sources (4)
+        </button>
+      </header>
+
+      <div class="chat-thread" id="chatThread"></div>
+
+      <form class="composer" id="composerForm">
+        <input id="composerInput" type="text" placeholder="Ask a question about your uploaded documents…" autocomplete="off" />
+        <label class="toggle">
+          <input type="checkbox" id="strictToggle" checked />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">Strict mode <small>Only answer if sources support it</small></span>
+        </label>
+        <button type="submit" class="btn-send" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- LIBRARY VIEW -->
+    <section class="view view-library" id="view-library">
+      <header class="view-header">
+        <div>
+          <h1>Document library</h1>
+          <p class="muted">Manage source files indexed for retrieval-augmented responses.</p>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="docFilter" placeholder="Filter documents by title or type…" />
+        </div>
+      </header>
+
+      <div class="dropzone" id="dropzone">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <div>
+          <strong>Drop files or click to upload</strong>
+          <span>PDF, DOCX, MD, TXT · Max 50 MB per file. Documents are automatically chunked and embedded.</span>
+        </div>
+        <button class="btn-primary-outline" type="button">Browse files</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val" id="statDocs">6</div><div class="stat-label">Total documents</div></div>
+        <div class="stat-card"><div class="stat-val" id="statChunks">1,482</div><div class="stat-label">Total chunks</div></div>
+        <div class="stat-card"><div class="stat-val">18.4 MB</div><div class="stat-label">Vector index size</div></div>
+      </div>
+
+      <div class="doc-grid" id="docGrid"></div>
+    </section>
+
+    <!-- INSPIRATION VIEW -->
+    <section class="view view-inspiration" id="view-inspiration">
+      <header class="view-header">
+        <div>
+          <h1>Real-world examples</h1>
+          <p class="muted">Grounded retrieval already in production — the pattern Verity is built around.</p>
+        </div>
+      </header>
+
+      <div class="insp-grid" id="inspGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- SOURCE PANEL (slide-in overlay) -->
+  <div class="panel-backdrop" id="panelBackdrop"></div>
+  <aside class="source-panel" id="sourcePanel">
+    <div class="source-panel-header">
+      <div class="source-panel-title">
+        <svg viewBox="0 0 24 24"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Source verification
+      </div>
+      <button class="btn-icon" id="closePanel">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="source-panel-body" id="sourcePanelBody"></div>
+  </aside>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
